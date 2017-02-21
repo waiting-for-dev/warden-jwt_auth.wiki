@@ -26,8 +26,12 @@ class UserRepo
 end
 
 class RevocationStrategy
+  def self.revoke_jwt(payload, user)
+    # TODO: Do something to revoke a JWT token
+  end
+
   def self.jwt_revoked?(payload, user)
-    false
+    # TODO: Do something to check whether a JWT token is revoked
   end
 end
 
@@ -35,6 +39,7 @@ Warden::JWTAuth.configure do |config|
   config.secret = 'super-secret'
   config.mappings = { default: UserRepo }
   config.dispatch_requests = [['POST', %r{^/login$}]]
+  config.revocation_requests = [['DELETE', %r{^/logout$}]]
   config.revocation_strategies = { default: RevocationStrategy }
 end
 
@@ -54,5 +59,9 @@ post '/login' do
   # TODO Check username / password
   env['warden'].set_user(User.instance, :store => false)
   'Logged in'
+end
+
+delete '/logout' do
+  'Logged out'
 end
 ```
