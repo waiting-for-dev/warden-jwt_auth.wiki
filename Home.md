@@ -1,6 +1,6 @@
 ## Example applications
 
-- [Sinatra][#sinatra]
+- [Sinatra](#sinatra)
 
 ### Sinatra
 
