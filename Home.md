@@ -56,8 +56,8 @@ get '/protected' do
 end
 
 post '/login' do
-  # TODO Check username / password
-  env['warden'].set_user(User.instance, :store => false)
+  # TODO: Check username / password
+  env['warden'].set_user(User.instance, store: false)
   'Logged in'
 end
 
