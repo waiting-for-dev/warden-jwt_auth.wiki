@@ -1,0 +1,56 @@
+## Example applications
+
+### Sinatra
+
+```ruby
+require 'sinatra'
+require 'warden'
+require 'warden/jwt_auth'
+require 'singleton'
+
+# A user record
+class User
+  include Singleton
+  def jwt_subject
+    1
+  end
+end
+
+# User repository
+class UserRepo
+  def self.find_for_jwt_authentication(_sub)
+    User.instance
+  end
+end
+
+class RevocationStrategy
+  def self.jwt_revoked?(payload, user)
+    false
+  end
+end
+
+Warden::JWTAuth.configure do |config|
+  config.secret = 'super-secret'
+  config.mappings = { default: UserRepo }
+  config.dispatch_requests = [['POST', %r{^/login$}]]
+  config.revocation_strategies = { default: RevocationStrategy }
+end
+
+use Warden::JWTAuth::Middleware
+
+use Warden::Manager do |manager|
+  manager.default_strategies(:jwt)
+  manager.failure_app = ->(_env) { [401, {}, ['unauthorized']] }
+end
+
+get '/protected' do
+  env['warden'].authenticate!
+  'Sensitive data'
+end
+
+post '/login' do
+  # TODO Check username / password
+  env['warden'].set_user(User.instance, :store => false)
+  'Logged in'
+end
+```
