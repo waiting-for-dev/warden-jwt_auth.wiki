@@ -1,5 +1,7 @@
 ## Example applications
 
+- [Sinatra][#sinatra]
+
 ### Sinatra
 
 ```ruby
